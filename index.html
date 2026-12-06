@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Smart Shop Manager — Retail POS, FIFO Inventory &amp; Due Ledger</title><style>:root{--bg:#f6f8fb;--surface:#fff;--soft:#f8fafc;--muted:#f1f5f9;--ink:#0f172a;--sub:#64748b;--border:#e2e8f0;--primary:#059669;--dark:#0b1220;--amber:#d97706;--rose:#e11d48}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:none}.hidden{display:none!important}
+.container{max-width:1180px;margin:0 auto;padding:0 20px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:700;font-size:.875rem}
+.btn-primary{background:#059669;color:#fff}.btn-outline{background:#fff;border:1px solid #cbd5e1}.btn-dark{background:var(--dark);color:#fff}.btn-amber{background:var(--amber);color:#fff}
+.btn-sm{padding:7px 12px;font-size:.78rem}.btn-xs{padding:4px 8px;font-size:.72rem}.icon-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:#fff}
+.badge{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:700}.badge-emerald{background:#d1fae5;color:#065f46}.badge-amber{background:#fef3c7;color:#92400e}.badge-rose{background:#ffe4e6;color:#9f1239}
+.lp-nav,.app-nav-wrap{background:#fff;border-bottom:1px solid var(--border)}.lp-nav-inner,.app-header-top{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand-mark{width:36px;height:36px;border-radius:10px;background:#059669;color:#fff;display:grid;place-items:center}.lp-links{display:flex;gap:20px;font-size:.875rem;font-weight:600;color:var(--sub)}
+.hero{padding:60px 0}.hero-grid,.charts-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}.hero h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:14px 0}.hero h1 span{color:#059669}
+.hero-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;padding-top:16px;border-top:1px solid var(--border)}
+.preview-shell{background:var(--dark);color:#fff;border-radius:18px;padding:20px}.preview-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.preview-kpi{background:rgba(255,255,255,.06);border-radius:12px;padding:12px}.preview-kpi strong{display:block;font-size:1.3rem}
+.section{padding:56px 0}.section-white{background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px}.cta-box{background:linear-gradient(135deg,#0b1220,#064e3b);color:#fff;border-radius:20px;padding:40px 24px;text-align:center}
+.demo-strip{background:#fef3c7;color:#78350f;padding:7px;font-size:.78rem;font-weight:700;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.demo-strip button{text-decoration:underline;font-weight:800}
+.app-header{background:var(--dark);color:#fff}.app-nav{max-width:1240px;margin:0 auto;padding:8px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.nav-tab{padding:9px;border-radius:10px;font-weight:700;color:var(--sub)}.nav-tab.active{background:#059669;color:#fff}
+.app-main{max-width:1240px;margin:0 auto;padding:20px}.stack{display:flex;flex-direction:column;gap:16px}.card{background:#fff;border:1px solid var(--border);border-radius:14px}.card-pad{padding:16px}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}.input{background:var(--soft);border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px}
+.alert-banner{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpi-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px}.kpi-card.profit{background:#059669;color:#fff}.kpi-val{font-size:1.3rem;font-weight:800;margin-top:4px}
+.chart-box{position:relative;height:245px;width:100%}.table-wrap{overflow-x:auto}table.ledger{width:100%;border-collapse:collapse}
+table.ledger th,table.ledger td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:.84rem}table.ledger tr.row-paid{background:#fff5f5}table.ledger tr.editing-row{background:#ecfdf5}
+.cell-input{width:100%;min-width:65px;background:#fff;border:1.5px solid var(--primary);border-radius:6px;padding:5px}
+.save-bar{padding:10px 16px;background:#ecfdf5;display:flex;justify-content:flex-end;gap:8px}.table-footer{background:var(--dark);color:#e2e8f0;padding:10px 16px;display:flex;justify-content:space-between;flex-wrap:wrap;font-size:.82rem}
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.62);display:flex;align-items:center;justify-content:center;padding:16px}.modal-card{background:#fff;border-radius:16px;width:100%;max-width:420px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.history-box{max-height:130px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;font-size:.78rem}.history-item{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border)}
+.toast-stack{position:fixed;top:70px;right:16px;z-index:70;display:flex;flex-direction:column;gap:8px}.toast{color:#fff;padding:10px 14px;border-radius:10px;font-size:.82rem;font-weight:700;background:#059669}.toast.error{background:#e11d48}
+@media(max-width:900px){.hero-grid,.grid-3,.charts-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.lp-links{display:none}}
+</style></head>
+<body>
+  <div id="toastContainer" class="toast-stack"></div>
+  <div id="view-landing">
+    <header class="lp-nav"><div class="lp-nav-inner"><a href="#top" class="brand"><div class="brand-mark">S</div><span>Smart Shop Manager</span></a><nav class="lp-links"><a href="#features">Features</a><a href="#workflow">How FIFO Works</a></nav><button type="button" id="lpLaunchTopBtn" class="btn btn-primary btn-sm">Launch Live Demo</button></div></header>
+    <section id="top" class="hero"><div class="container hero-grid"><div><span class="badge badge-emerald">Retail POS · FIFO · Due Ledger</span><h1>Run Your Shop With <span>Exact FIFO Profit</span>.</h1><p>Match every cash or credit sale against your oldest stock batches, track partial customer payments, and calculate net profit automatically.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="lpLaunchHeroBtn" class="btn btn-primary">Launch Live Demo</button><a href="#features" class="btn btn-outline">Explore Features</a></div><div class="hero-trust"><div><strong>FIFO COGS</strong><span>Batch costing</span></div><div><strong>Cash + Credit</strong><span>Due ledger</span></div><div><strong>Instant Demo</strong><span>No signup</span></div></div></div><div class="preview-shell"><strong>Live Shop Ledger Preview</strong><div class="preview-kpis"><div class="preview-kpi"><small>Total Sales</small><strong id="lpStatSales">$110.10</strong></div><div class="preview-kpi hi"><small>Net FIFO Profit</small><strong id="lpStatProfit">$30.10</strong></div><div class="preview-kpi"><small>Stock Value</small><strong id="lpStatStock">$258.80</strong></div><div class="preview-kpi"><small>Outstanding Due</small><strong id="lpStatDue">$22.50</strong></div></div></div></div></section>
+    <section id="features" class="section section-white"><div class="container grid-3"><div class="feature-card"><h3>FIFO Stock Valuation</h3><p>Deducts oldest stock batches automatically for accurate COGS.</p></div><div class="feature-card"><h3>Cash &amp; Credit POS</h3><p>Links credit sales directly to customer due accounts with payment logs.</p></div><div class="feature-card"><h3>Real-Time Analytics</h3><p>Tracks profit, stock value, low-stock alerts, and cash in hand.</p></div></div></section>
+    <section id="workflow" class="section"><div class="container"><div class="cta-box"><h2>Try Smart Shop Manager Live</h2><p>Pre-seeded sample products, sales, and customer dues run right in your browser.</p><button type="button" id="lpLaunchFooterBtn" class="btn btn-primary">Open Interactive App</button></div></div></section>
+  </div>
+  <div id="view-app" class="hidden">
+    <div class="demo-strip"><span>DEMO MODE (demo-owner@example.com · Client-side preview)</span><button type="button" id="backToLandingBtn">&larr; Landing Page</button><button type="button" id="resetDemoTopBtn">Reset Demo</button></div>
+    <header class="app-header"><div class="app-header-top"><div class="brand"><div class="brand-mark">S</div><span>Smart Shop Manager</span></div><span class="badge badge-emerald">USD $</span></div><div class="app-nav-wrap"><nav class="app-nav"><button type="button" class="nav-tab active" data-plan="home" id="nav-home">Overview</button><button type="button" class="nav-tab" data-plan="sell" id="nav-sell">Sell / POS</button><button type="button" class="nav-tab" data-plan="due" id="nav-due">Due List</button><button type="button" class="nav-tab" data-plan="stock" id="nav-stock">Stock</button></nav></div></header>
+    <main class="app-main">
+      <section id="plan-home" class="plan-section stack">
+        <div class="card card-pad toolbar"><div><h2>Financial Overview</h2></div><div><select id="dashMonthSelect" class="input"><option value="ALL">All Time</option><option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option></select><select id="dashYearSelect" class="input"></select></div></div>
+        <div id="lowStockBanner" class="alert-banner hidden"><div><strong>Low Stock Alert: </strong><span id="lowStockText"></span></div><button type="button" id="bannerRestockBtn" class="btn btn-amber btn-sm">Restock</button></div>
+        <div class="kpi-grid"><div class="kpi-card"><span>Investment</span><div id="kpi-investment" class="kpi-val">$0</div></div><div class="kpi-card"><span>Total Sales</span><div id="kpi-total-sales" class="kpi-val">$0</div></div><div class="kpi-card profit"><span>Net FIFO Profit</span><div id="kpi-profit" class="kpi-val">$0</div></div><div class="kpi-card"><span>Stock Value</span><div id="kpi-stock-value" class="kpi-val">$0</div></div><div class="kpi-card"><span>Cash Sales</span><div id="kpi-cash-sales" class="kpi-val">$0</div></div><div class="kpi-card"><span>Credit Sales</span><div id="kpi-credit-sales" class="kpi-val">$0</div></div><div class="kpi-card"><span>Outstanding Due</span><div id="kpi-outstanding-due" class="kpi-val">$0</div></div><div class="kpi-card"><span>Due Collected</span><div id="kpi-due-collected" class="kpi-val">$0</div><div id="kpi-cash-in-hand" style="font-size:.75rem">Cash in Hand: $0</div></div></div>
+        <div class="charts-grid"><div class="card card-pad"><div class="chart-box"><canvas id="salesProfitChart"></canvas></div></div><div class="card card-pad"><div class="chart-box"><canvas id="breakdownChart"></canvas></div></div></div>
+      </section>
+      <section id="plan-sell" class="plan-section stack hidden"><div class="card card-pad toolbar"><div style="display:flex;gap:8px;align-items:center"><button type="button" id="sellPrevDayBtn" class="btn btn-dark btn-sm">&lsaquo;</button><strong id="sellDateHuman"></strong><input type="date" id="sellDatePicker" class="input"/><button type="button" id="sellNextDayBtn" class="btn btn-dark btn-sm">&rsaquo;</button><button type="button" id="sellTodayBtn" class="btn btn-outline btn-sm">Today</button></div><button type="button" id="addSellBtn" class="btn btn-primary btn-sm">+ Add Sale</button></div><div class="card"><div class="table-wrap"><table class="ledger"><thead><tr><th>#</th><th>Product</th><th>Qty</th><th>Price</th><th>Type</th><th>Actions</th></tr></thead><tbody id="sellTableBody"></tbody></table></div><div id="sellSaveBar" class="save-bar hidden"><button type="button" id="cancelSellBtn" class="btn btn-outline btn-sm">Cancel</button><button type="button" id="saveSellBtn" class="btn btn-primary btn-sm">Save Sale</button></div><div class="table-footer"><span>Cash: <strong id="sellDayCashTotal">$0</strong> | Credit: <strong id="sellDayCreditTotal">$0</strong></span><strong>TOTAL: <span id="sellDayGrandTotal">$0</span></strong></div></div></section>
+      <section id="plan-due" class="plan-section stack hidden"><div class="card card-pad toolbar"><h2>Customer Due List</h2><div style="display:flex;gap:8px"><input type="text" id="dueSearchInput" placeholder="Search..." class="input"/><button type="button" id="addDueBtn" class="btn btn-primary btn-sm">+ Add Credit Due</button></div></div><div class="card"><div class="table-wrap"><table class="ledger"><thead><tr><th>Customer</th><th>Product</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead><tbody id="dueTableBody"></tbody></table></div><div id="dueSaveBar" class="save-bar hidden"><button type="button" id="cancelDueBtn" class="btn btn-outline btn-sm">Cancel</button><button type="button" id="saveDueBtn" class="btn btn-primary btn-sm">Save</button></div><div class="table-footer"><span>Credit: <strong id="dueFooterCreditTotal">$0</strong></span><span>Collected: <strong id="dueFooterPaidTotal">$0</strong></span><strong>Remaining: <span id="dueFooterRemainingTotal">$0</span></strong></div></div></section>
+      <section id="plan-stock" class="plan-section stack hidden"><div class="card card-pad toolbar"><h2>Stock Batches</h2><div style="display:flex;gap:8px"><input type="text" id="stockSearchInput" placeholder="Filter..." class="input"/><button type="button" id="addStockBtn" class="btn btn-primary btn-sm">+ Add Batch</button></div></div><div class="card"><div class="table-wrap"><table class="ledger"><thead><tr><th>Product</th><th>Purchased</th><th>Cost</th><th>Sell/Unit</th><th>Available</th><th>Date</th><th>Actions</th></tr></thead><tbody id="stockTableBody"></tbody></table></div><div id="stockSaveBar" class="save-bar hidden"><button type="button" id="cancelStockBtn" class="btn btn-outline btn-sm">Cancel</button><button type="button" id="saveStockBtn" class="btn btn-primary btn-sm">Save</button></div><div class="table-footer"><span>Invested: <strong id="stockFooterInvestment">$0</strong></span><strong>Live Value: <span id="stockFooterLiveValue">$0</span></strong></div></div></section>
+    </main>
+  </div>
+  <div id="paymentModal" class="modal-backdrop hidden"><div class="modal-card"><h3>Record Customer Payment</h3><p id="payModalCustomerSub" style="margin:0;font-size:.8rem;color:var(--sub)"></p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:.78rem"><div>Total: <strong id="payModalTotal">$0</strong></div><div>Paid: <strong id="payModalPaid">$0</strong></div><div>Due: <strong id="payModalRemaining">$0</strong></div></div><input type="number" step="any" id="payModalAmountInput" class="input" placeholder="Amount"/><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="date" id="payModalDateInput" class="input"/><input type="text" id="payModalNoteInput" placeholder="Note" class="input"/></div><div id="payModalHistoryList" class="history-box"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-outline btn-sm" data-close-modal="paymentModal">Close</button><button type="button" id="submitPayBtn" class="btn btn-primary btn-sm">Save</button></div></div></div>
+  <div id="adjustModal" class="modal-backdrop hidden"><div class="modal-card"><h3>Stock Adjustment</h3><p id="adjModalProductSub" style="margin:0;font-size:.8rem;color:var(--sub)"></p><select id="adjTypeSelect" class="input"><option value="ADD">+ Add Stock</option><option value="SUB">- Deduct Stock</option></select><div style="display:flex;gap:8px"><input type="number" step="any" id="adjQtyInput" class="input" style="flex:1" placeholder="Qty"/><select id="adjUnitSelect" class="input"></select></div><input type="text" id="adjReasonInput" class="input" placeholder="Reason *"/><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-outline btn-sm" data-close-modal="adjustModal">Cancel</button><button type="button" id="submitAdjBtn" class="btn btn-amber btn-sm">Save</button></div></div></div>
+  <script>
+(function(){
+class BusinessError extends Error { constructor(m) { super(m); this.name = 'BusinessError'; } }
+const getLocalDateStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const formatCurrency = (a, s = '$') => { const n = Number(a) || 0; return `${s}${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`; };
+const formatQty = (v) => { const n = Number(v) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(3).replace(/\.?0+$/, ''); };
+const getUnitType = (u) => (u === 'KG' || u === 'GM' ? 'WEIGHT' : 'PC');
+const toBaseQty = (q, u) => (u === 'GM' ? (Number(q) || 0) / 1000 : Number(q) || 0);
+const fromBaseQty = (b, u) => (u === 'GM' ? (Number(b) || 0) * 1000 : Number(b) || 0);
+function computeDueBalances(totalPrice, amountPaid) {
+  const total = Math.max(0, Number(totalPrice) || 0), paid = Math.max(0, Number(amountPaid) || 0), rem = Math.max(0, Math.round((total - paid) * 100) / 100);
+  return { totalPrice: total, amountPaid: paid, remainingDue: rem, isPaid: rem <= 0 && total > 0 };
+}
+function restoreFifoBatches(batches, qtyBaseToRestore) {
+  const restored = batches.map((b) => ({ ...b })); let rem = Number(qtyBaseToRestore) || 0;
+  for (let i = restored.length - 1; i >= 0 && rem > 1e-9; i--) {
+    const b = restored[i], sold = Number(b.soldQtyBase) || 0, back = Math.min(rem, sold);
+    b.remainingQtyBase = Math.round(((Number(b.remainingQtyBase) || 0) + back) * 1e5) / 1e5;
+    b.soldQtyBase = Math.round((sold - back) * 1e5) / 1e5; rem -= back;
+  }
+  return restored;
+}
+function allocateFifoDeduction(batches, qtyBaseNeeded) {
+  const sorted = [...batches].map((b) => ({ ...b })).sort((a, b) => (a.purchaseDate || '').localeCompare(b.purchaseDate || ''));
+  if (qtyBaseNeeded > sorted.reduce((s, b) => s + (Number(b.remainingQtyBase) || 0), 0) + 1e-9) throw new BusinessError('Insufficient stock available.');
+  let need = qtyBaseNeeded, cogs = 0;
+  for (const b of sorted) {
+    if (need <= 1e-9) break; const avail = Number(b.remainingQtyBase) || 0; if (avail <= 0) continue;
+    const used = Math.min(avail, need);
+    b.remainingQtyBase = Math.round((avail - used) * 1e5) / 1e5; b.soldQtyBase = Math.round(((Number(b.soldQtyBase) || 0) + used) * 1e5) / 1e5;
+    cogs += used * (Number(b.purchasePricePerBaseUnit) || 0); need -= used;
+  }
+  return { batches: sorted, cogs: Math.round(cogs * 100) / 100 };
+}
+const computeSaleProfit = (sp, cogs) => Math.round(((Number(sp) || 0) - (Number(cogs) || 0)) * 100) / 100;
+function computeDashboardKpis({ inventory = [], sales = [], dues = [], selMonth = 'ALL', selYear }) {
+  const hit = (d) => !d ? false : (selMonth === 'ALL' ? (selYear ? d.startsWith(selYear) : true) : d.startsWith(`${selYear}-${selMonth}`));
+  const periodSales = sales.filter((s) => hit(s.date));
+  const totalInvestment = inventory.filter((b) => hit(b.purchaseDate)).reduce((s, b) => s + (Number(b.totalPurchaseCost) || 0), 0);
+  let cashSales = 0, creditSales = 0, totalProfit = 0;
+  for (const s of periodSales) { const p = Number(s.sellingPrice) || 0; if (s.saleType === 'CREDIT') creditSales += p; else cashSales += p; totalProfit += Number(s.profit) || 0; }
+  let periodDueCollected = 0;
+  for (const d of dues) for (const p of (Array.isArray(d.paymentHistory) ? d.paymentHistory : [])) if (hit(p.date)) periodDueCollected += Number(p.amount) || 0;
+  const totalOutstandingDue = (selMonth === 'ALL' ? dues : dues.filter((d) => hit(d.date))).reduce((s, d) => s + Math.max(0, Number(d.remainingDue) || 0), 0);
+  const currentStockValue = inventory.reduce((s, b) => s + Math.max(0, Number(b.remainingQtyBase) || 0) * (Number(b.purchasePricePerBaseUnit) || 0), 0);
+  return { totalInvestment, cashSales, creditSales, totalSales: cashSales + creditSales, totalProfit, periodDueCollected, totalOutstandingDue, currentStockValue, cashInHand: cashSales + periodDueCollected, periodSales };
+}
+
+const APP_ID = 'smart-shop-manager', DEMO_USER = { uid: 'demo-user', displayName: 'Demo Shop Owner', email: 'demo-owner@example.com' };
+const PFX = 'ssmDemoV3:', ls = [];
+const rd = (c) => { try { return JSON.parse(localStorage.getItem(PFX + c) || '{}'); } catch { return {}; } };
+const sv = (c, o) => localStorage.setItem(PFX + c, JSON.stringify(o));
+const snp = (c) => { const o = rd(c); return { docs: Object.keys(o).map((id) => ({ id, exists: () => true, data: () => JSON.parse(JSON.stringify(o[id])) })) }; };
+const ntf = (c) => ls.filter((l) => l.col === c).forEach((l) => l.cb(snp(c)));
+function seedDemoIfEmpty() {
+  if (localStorage.getItem(PFX + 'seeded') === '1') return;
+  const t = getLocalDateStr(new Date()), d1 = getLocalDateStr(new Date(Date.now() - 864e5)), d2 = getLocalDateStr(new Date(Date.now() - 1728e5)), b = `artifacts/${APP_ID}/users/${DEMO_USER.uid}/`;
+  sv(b + 'inventory_batches', { 'b-rice': { productName: 'Basmati Rice', unitType: 'WEIGHT', displayUnit: 'KG', purchasedQtyBase: 100, totalPurchaseCost: 180, purchasePricePerBaseUnit: 1.8, sellingPricePerBaseUnit: 2.5, remainingQtyBase: 75, soldQtyBase: 25, purchaseDate: d2, createdAt: 1 }, 'b-oil': { productName: 'Sunflower Oil 1L', unitType: 'PC', displayUnit: 'PC', purchasedQtyBase: 60, totalPurchaseCost: 150, purchasePricePerBaseUnit: 2.5, sellingPricePerBaseUnit: 3.4, remainingQtyBase: 46, soldQtyBase: 14, purchaseDate: d2, createdAt: 2 }, 'b-sugar': { productName: 'Refined Sugar', unitType: 'WEIGHT', displayUnit: 'KG', purchasedQtyBase: 50, totalPurchaseCost: 55, purchasePricePerBaseUnit: 1.1, sellingPricePerBaseUnit: 1.5, remainingQtyBase: 8, soldQtyBase: 42, purchaseDate: d2, createdAt: 3 } });
+  sv(b + 'dues', { 'due-1': { saleId: 's-2', date: d1, customerName: 'Rahim Traders', mobile: '555-0102', productName: 'Basmati Rice', quantity: 15, unit: 'KG', qtyBase: 15, totalPrice: 37.5, amountPaid: 15, remainingDue: 22.5, isPaid: false, paymentHistory: [{ date: d1, amount: 15, note: 'Down payment' }], createdAt: 1 } });
+  sv(b + 'sales', { 's-1': { date: t, productName: 'Basmati Rice', quantity: 10, unit: 'KG', qtyBase: 10, sellingPrice: 25, cogs: 18, profit: 7, saleType: 'CASH', createdAt: 1 }, 's-2': { date: d1, productName: 'Basmati Rice', quantity: 15, unit: 'KG', qtyBase: 15, sellingPrice: 37.5, cogs: 27, profit: 10.5, saleType: 'CREDIT', dueRecordId: 'due-1', customerName: 'Rahim Traders', createdAt: 2 }, 's-3': { date: t, productName: 'Sunflower Oil 1L', quantity: 14, unit: 'PC', qtyBase: 14, sellingPrice: 47.6, cogs: 35, profit: 12.6, saleType: 'CASH', createdAt: 3 } });
+  sv(b + 'stock_adjustments', {}); localStorage.setItem(PFX + 'seeded', '1');
+}
+const resetDemoData = () => { Object.keys(localStorage).filter((k) => k.startsWith(PFX)).forEach((k) => localStorage.removeItem(k)); location.reload(); };
+const collection = (...p) => ({ col: p.join('/') }), doc = (...p) => ({ col: p.slice(0, -1).join('/'), id: p[p.length - 1] });
+async function setDoc(r, d) { const s = rd(r.col); s[r.id] = JSON.parse(JSON.stringify(d)); sv(r.col, s); ntf(r.col); }
+async function deleteDoc(r) { const s = rd(r.col); delete s[r.id]; sv(r.col, s); ntf(r.col); }
+function onSnapshot(cr, cb) { ls.push({ col: cr.col, cb }); setTimeout(() => cb(snp(cr.col)), 0); }
+async function runTransaction(fn) {
+  const ops = [];
+  const tx = { get: async (r) => { const s = rd(r.col), h = Object.hasOwn(s, r.id); return { exists: () => h, ref: r, id: r.id, data: () => (h ? JSON.parse(JSON.stringify(s[r.id])) : undefined) }; }, set: (r, d) => { ops.push({ t: 's', r, d }); return tx; }, update: (r, d) => { ops.push({ t: 'u', r, d }); return tx; }, delete: (r) => { ops.push({ t: 'd', r }); return tx; } };
+  await fn(tx); const c = {}, t = new Set();
+  for (const o of ops) { if (!c[o.r.col]) c[o.r.col] = rd(o.r.col); if (o.t === 's') c[o.r.col][o.r.id] = o.d; else if (o.t === 'u') Object.assign(c[o.r.col][o.r.id], o.d); else delete c[o.r.col][o.r.id]; t.add(o.r.col); }
+  t.forEach((k) => { sv(k, c[k]); ntf(k); });
+}
+
+const uid = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2));
+const st = { uid: DEMO_USER.uid, plan: 'home', date: getLocalDateStr(), inv: [], sales: [], dues: [], sellEdit: null, dueEdit: null, stockEdit: null, payId: null, adjId: null, c1: null, c2: null };
+const fm = (a) => formatCurrency(a, '$'), uc = (c) => collection('artifacts', APP_ID, 'users', st.uid, c), ud = (c, i) => doc('artifacts', APP_ID, 'users', st.uid, c, i);
+const esc = (s) => (s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+const toast = (m, t = 'success') => { const e = document.createElement('div'); e.className = `toast ${t}`; e.textContent = m; document.getElementById('toastContainer').appendChild(e); setTimeout(() => e.remove(), 2500); };
+const prods = () => { const m = new Map(); for (const b of [...st.inv].sort((a, b) => (a.purchaseDate || '').localeCompare(b.purchaseDate || ''))) { const k = (b.productName || '').trim().toLowerCase(); if (!k) continue; if (!m.has(k)) m.set(k, { key: k, productName: b.productName.trim(), unitType: b.unitType || getUnitType(b.displayUnit || 'KG'), availableBase: 0, purchasedBase: 0, latestSellingPricePerBase: Number(b.sellingPricePerBaseUnit) || 0, batches: [] }); const x = m.get(k); x.availableBase += Number(b.remainingQtyBase) || 0; x.purchasedBase += Number(b.purchasedQtyBase) || 0; x.latestSellingPricePerBase = Number(b.sellingPricePerBaseUnit) || x.latestSellingPricePerBase; x.batches.push(b); } return Array.from(m.values()); };
+const findProd = (n) => prods().find((p) => p.key === (n || '').trim().toLowerCase()) || null;
+
+function drawNativeBar(canvas, periodSales) {
+  const ctx = canvas.getContext('2d'), w = canvas.width = canvas.parentElement.clientWidth || 540, h = canvas.height = 240; ctx.clearRect(0, 0, w, h);
+  const g = new Map(); for (const s of periodSales) { const k = s.date || 'N/A'; if (!g.has(k)) g.set(k, { s: 0, p: 0 }); g.get(k).s += Number(s.sellingPrice) || 0; g.get(k).p += Number(s.profit) || 0; }
+  const keys = Array.from(g.keys()).sort(), maxVal = Math.max(10, ...keys.map((k) => Math.max(g.get(k).s, g.get(k).p)));
+  ctx.fillStyle = '#64748b'; ctx.font = 'bold 12px system-ui'; ctx.fillText('Sales (Green) vs Profit (Blue)', 12, 18);
+  if (!keys.length) return;
+  const slot = (w - 40) / keys.length, bw = Math.min(28, slot * 0.34);
+  keys.forEach((k, i) => {
+    const cx = 24 + i * slot + slot / 2, sh = (g.get(k).s / maxVal) * (h - 70), ph = (g.get(k).p / maxVal) * (h - 70);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(cx - bw - 2, h - 32 - sh, bw, sh);
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(cx + 2, h - 32 - ph, bw, ph);
+    ctx.fillStyle = '#64748b'; ctx.font = '11px system-ui'; ctx.fillText(k.slice(5), cx - 18, h - 12);
+  });
+}
+function drawNativeDoughnut(canvas, cash, collected, due) {
+  const ctx = canvas.getContext('2d'), w = canvas.width = canvas.parentElement.clientWidth || 300, h = canvas.height = 240; ctx.clearRect(0, 0, w, h);
+  const vals = [cash, collected, due], cols = ['#10b981', '#7c3aed', '#e11d48'], labs = ['Cash', 'Collected', 'Due'], tot = vals.reduce((a, b) => a + b, 0) || 1;
+  let ang = -Math.PI / 2; const cx = w / 2, cy = 105, r = 74;
+  vals.forEach((v, i) => { const sl = (v / tot) * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, ang, ang + sl); ctx.closePath(); ctx.fillStyle = (cash + collected + due) > 0 ? cols[i] : '#e2e8f0'; ctx.fill(); ang += sl; });
+  ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+  labs.forEach((l, i) => { const lx = 20 + i * (w / 3); ctx.fillStyle = cols[i]; ctx.fillRect(lx, h - 26, 10, 10); ctx.fillStyle = '#334155'; ctx.font = '11px system-ui'; ctx.fillText(l, lx + 14, h - 17); });
+}
+
+function renderDash() {
+  const sm = document.getElementById('dashMonthSelect').value, sy = document.getElementById('dashYearSelect').value;
+  const k = computeDashboardKpis({ inventory: st.inv, sales: st.sales, dues: st.dues, selMonth: sm, selYear: sy });
+  ['investment', 'total-sales', 'profit', 'stock-value', 'cash-sales', 'credit-sales', 'outstanding-due', 'due-collected'].forEach((id, i) => { document.getElementById('kpi-' + id).textContent = fm([k.totalInvestment, k.totalSales, k.totalProfit, k.currentStockValue, k.cashSales, k.creditSales, k.totalOutstandingDue, k.periodDueCollected][i]); });
+  document.getElementById('kpi-cash-in-hand').textContent = 'Cash in Hand: ' + fm(k.cashInHand);
+  const allK = computeDashboardKpis({ inventory: st.inv, sales: st.sales, dues: st.dues, selMonth: 'ALL', selYear: '' });
+  document.getElementById('lpStatSales').textContent = fm(allK.totalSales); document.getElementById('lpStatProfit').textContent = fm(allK.totalProfit);
+  document.getElementById('lpStatStock').textContent = fm(allK.currentStockValue); document.getElementById('lpStatDue').textContent = fm(allK.totalOutstandingDue);
+  const alerts = prods().filter((p) => p.availableBase <= 0 || (p.purchasedBase > 0 && p.availableBase / p.purchasedBase <= 0.2));
+  document.getElementById('lowStockBanner').classList.toggle('hidden', !alerts.length);
+  if (alerts.length) document.getElementById('lowStockText').textContent = alerts.map((p) => `${p.productName} (${formatQty(p.availableBase)} left)`).join(' • ');
+  const tc = document.getElementById('salesProfitChart'), bc = document.getElementById('breakdownChart');
+  if (typeof Chart !== 'undefined') {
+    if (st.c1) st.c1.destroy();
+    st.c1 = new Chart(tc.getContext('2d'), { type: 'bar', data: { labels: k.periodSales.map((s) => s.date), datasets: [{ label: 'Sales', data: k.periodSales.map((s) => s.sellingPrice), backgroundColor: '#10b981' }, { label: 'Profit', data: k.periodSales.map((s) => s.profit), backgroundColor: '#0284c7' }] }, options: { responsive: true, maintainAspectRatio: false } });
+    if (st.c2) st.c2.destroy();
+    st.c2 = new Chart(bc.getContext('2d'), { type: 'doughnut', data: { labels: ['Cash', 'Due Collected', 'Outstanding'], datasets: [{ data: [k.cashSales, k.periodDueCollected, k.totalOutstandingDue], backgroundColor: ['#10b981', '#7c3aed', '#e11d48'] }] }, options: { responsive: true, maintainAspectRatio: false } });
+  } else { drawNativeBar(tc, k.periodSales); drawNativeDoughnut(bc, k.cashSales, k.periodDueCollected, k.totalOutstandingDue); }
+}
+
+function buildSellRow(n, d) {
+  const opts = prods().map((p) => `<option value="${esc(p.productName)}">`).join('');
+  return `<tr class="editing-row"><td>${n}</td><td><input list="spl" data-sf="productName" value="${esc(d.productName)}" class="cell-input"/><datalist id="spl">${opts}</datalist></td><td><input type="number" step="any" data-sf="quantity" value="${esc(d.quantity)}" class="cell-input"/> <select data-sf="unit" class="cell-input"><option value="KG"${d.unit === 'KG' ? ' selected' : ''}>KG</option><option value="GM"${d.unit === 'GM' ? ' selected' : ''}>GM</option><option value="PC"${d.unit === 'PC' ? ' selected' : ''}>PC</option></select></td><td><input type="number" step="any" data-sf="sellingPrice" value="${esc(d.sellingPrice)}" class="cell-input"/></td><td><select data-sf="saleType" class="cell-input"><option value="CASH"${d.saleType === 'CASH' ? ' selected' : ''}>Cash</option><option value="CREDIT"${d.saleType === 'CREDIT' ? ' selected' : ''}>Credit</option></select>${d.saleType === 'CREDIT' ? `<input data-sf="customerName" placeholder="Customer *" value="${esc(d.customerName)}" class="cell-input"/>` : ''}</td><td>Editing</td></tr>`;
+}
+function renderSell() {
+  document.getElementById('sellDateHuman').textContent = st.date; document.getElementById('sellDatePicker').value = st.date;
+  const ds = st.sales.filter((s) => s.date === st.date);
+  let h = ds.map((s, i) => (st.sellEdit?.mode === 'edit' && st.sellEdit.id === s.id) ? buildSellRow(i + 1, st.sellEdit.draft) : `<tr class="clickable" data-edit-sell="${esc(s.id)}"><td>${i + 1}</td><td><b>${esc(s.productName)}</b></td><td>${formatQty(s.quantity)} ${esc(s.unit)}</td><td><b>${fm(s.sellingPrice)}</b></td><td><span class="badge ${s.saleType === 'CREDIT' ? 'badge-amber' : 'badge-emerald'}">${s.saleType}${s.customerName ? ' (' + esc(s.customerName) + ')' : ''}</span></td><td><button class="icon-btn" data-del-sell="${esc(s.id)}">&#10005;</button></td></tr>`).join('');
+  if (st.sellEdit?.mode === 'add') h += buildSellRow(ds.length + 1, st.sellEdit.draft);
+  document.getElementById('sellTableBody').innerHTML = h || '<tr><td colspan="6">No sales for date.</td></tr>';
+  document.getElementById('sellSaveBar').classList.toggle('hidden', !st.sellEdit);
+  const dc = ds.filter((x) => x.saleType !== 'CREDIT').reduce((a, b) => a + (Number(b.sellingPrice) || 0), 0), dr = ds.filter((x) => x.saleType === 'CREDIT').reduce((a, b) => a + (Number(b.sellingPrice) || 0), 0);
+  document.getElementById('sellDayCashTotal').textContent = fm(dc); document.getElementById('sellDayCreditTotal').textContent = fm(dr); document.getElementById('sellDayGrandTotal').textContent = fm(dc + dr);
+}
+function buildDueRow(d) {
+  const opts = prods().map((p) => `<option value="${esc(p.productName)}">`).join('');
+  return `<tr class="editing-row"><td><input data-df="customerName" placeholder="Customer *" value="${esc(d.customerName)}" class="cell-input"/><input data-df="mobile" placeholder="Mobile" value="${esc(d.mobile)}" class="cell-input"/></td><td><input list="dpl" data-df="productName" value="${esc(d.productName)}" class="cell-input"/><datalist id="dpl">${opts}</datalist><input type="number" step="any" data-df="quantity" placeholder="Qty" value="${esc(d.quantity)}" class="cell-input"/> <select data-df="unit" class="cell-input"><option value="KG"${d.unit === 'KG' ? ' selected' : ''}>KG</option><option value="GM"${d.unit === 'GM' ? ' selected' : ''}>GM</option><option value="PC"${d.unit === 'PC' ? ' selected' : ''}>PC</option></select></td><td><input type="number" step="any" data-df="totalPrice" value="${esc(d.totalPrice)}" class="cell-input"/></td><td><input type="number" step="any" data-df="amountPaid" value="${esc(d.amountPaid)}" class="cell-input"/></td><td>Auto</td><td>Pending</td><td>Editing</td></tr>`;
+}
+function renderDues() {
+  const q = (document.getElementById('dueSearchInput').value || '').trim().toLowerCase(), fl = st.dues.filter((d) => !q || (d.customerName || '').toLowerCase().includes(q) || (d.mobile || '').toLowerCase().includes(q));
+  let h = st.dueEdit?.mode === 'add' ? buildDueRow(st.dueEdit.draft) : '';
+  h += fl.map((d) => (st.dueEdit?.mode === 'edit' && st.dueEdit.id === d.id) ? buildDueRow(st.dueEdit.draft) : `<tr class="clickable ${d.isPaid ? 'row-paid' : ''}" data-edit-due="${esc(d.id)}"><td><b>${esc(d.customerName)}</b><div><small>${esc(d.date || '')} ${esc(d.mobile || '')}</small></div></td><td>${esc(d.productName)}</td><td>${fm(d.totalPrice)}</td><td>${fm(d.amountPaid)} <button class="btn btn-primary btn-xs" data-pay="${esc(d.id)}">+ Pay</button></td><td><b>${fm(d.remainingDue)}</b></td><td><input type="checkbox" data-tog-due="${esc(d.id)}"${d.isPaid ? ' checked' : ''}/> <span class="badge ${d.isPaid ? 'badge-rose' : 'badge-amber'}">${d.isPaid ? 'PAID' : 'Due'}</span></td><td><button class="icon-btn" data-del-due="${esc(d.id)}">&#10005;</button></td></tr>`).join('');
+  document.getElementById('dueTableBody').innerHTML = h || '<tr><td colspan="7">No dues.</td></tr>';
+  document.getElementById('dueSaveBar').classList.toggle('hidden', !st.dueEdit);
+  document.getElementById('dueFooterCreditTotal').textContent = fm(st.dues.reduce((s, d) => s + (Number(d.totalPrice) || 0), 0));
+  document.getElementById('dueFooterPaidTotal').textContent = fm(st.dues.reduce((s, d) => s + (Number(d.amountPaid) || 0), 0));
+  document.getElementById('dueFooterRemainingTotal').textContent = fm(st.dues.reduce((s, d) => s + Math.max(0, Number(d.remainingDue) || 0), 0));
+}
+function buildStockRow(d) {
+  return `<tr class="editing-row"><td><input data-bf="productName" value="${esc(d.productName)}" placeholder="Product *" class="cell-input"/></td><td><input type="number" step="any" data-bf="purchasedQty" value="${esc(d.purchasedQty)}" class="cell-input"/> <select data-bf="unit" class="cell-input"><option value="KG"${d.unit === 'KG' ? ' selected' : ''}>KG</option><option value="GM"${d.unit === 'GM' ? ' selected' : ''}>GM</option><option value="PC"${d.unit === 'PC' ? ' selected' : ''}>PC</option></select></td><td><input type="number" step="any" data-bf="totalPurchaseCost" value="${esc(d.totalPurchaseCost)}" class="cell-input"/></td><td><input type="number" step="any" data-bf="sellingPricePerUnit" value="${esc(d.sellingPricePerUnit)}" class="cell-input"/></td><td>Auto</td><td><input type="date" data-bf="purchaseDate" value="${esc(d.purchaseDate)}" class="cell-input"/></td><td>Editing</td></tr>`;
+}
+function renderStock() {
+  const q = (document.getElementById('stockSearchInput').value || '').trim().toLowerCase(), fl = st.inv.filter((b) => !q || (b.productName || '').toLowerCase().includes(q));
+  let h = st.stockEdit?.mode === 'add' ? buildStockRow(st.stockEdit.draft) : '';
+  h += fl.map((b) => { if (st.stockEdit?.mode === 'edit' && st.stockEdit.id === b.id) return buildStockRow(st.stockEdit.draft); const bu = b.unitType === 'WEIGHT' ? 'KG' : 'PC'; return `<tr class="clickable" data-edit-b="${esc(b.id)}"><td><b>${esc(b.productName)}</b></td><td>${formatQty(fromBaseQty(b.purchasedQtyBase, b.displayUnit || bu))} ${esc(b.displayUnit || bu)}</td><td>${fm(b.totalPurchaseCost)}</td><td>${fm(b.sellingPricePerBaseUnit)}/${bu}</td><td><b>${formatQty(b.remainingQtyBase)} ${bu}</b></td><td>${esc(b.purchaseDate || '')}</td><td><button class="icon-btn" data-adj-b="${esc(b.id)}">&plusmn;</button> <button class="icon-btn" data-del-b="${esc(b.id)}">&#10005;</button></td></tr>`; }).join('');
+  document.getElementById('stockTableBody').innerHTML = h || '<tr><td colspan="7">No batches.</td></tr>';
+  document.getElementById('stockSaveBar').classList.toggle('hidden', !st.stockEdit);
+  document.getElementById('stockFooterInvestment').textContent = fm(st.inv.reduce((s, b) => s + (Number(b.totalPurchaseCost) || 0), 0));
+  document.getElementById('stockFooterLiveValue').textContent = fm(st.inv.reduce((s, b) => s + Math.max(0, Number(b.remainingQtyBase) || 0) * (Number(b.purchasePricePerBaseUnit) || 0), 0));
+}
+const refresh = () => { renderDash(); renderSell(); renderDues(); renderStock(); };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ys = document.getElementById('dashYearSelect'), y = new Date().getFullYear(), cm = String(new Date().getMonth() + 1).padStart(2, '0');
+  ys.innerHTML = `<option value="${y}">${y}</option>`; document.getElementById('dashMonthSelect').value = cm; seedDemoIfEmpty();
+  onSnapshot(uc('inventory_batches'), (s) => { st.inv = s.docs.map((d) => ({ id: d.id, ...d.data() })); refresh(); });
+  onSnapshot(uc('sales'), (s) => { st.sales = s.docs.map((d) => ({ id: d.id, ...d.data() })); refresh(); });
+  onSnapshot(uc('dues'), (s) => { st.dues = s.docs.map((d) => ({ id: d.id, ...d.data() })); refresh(); });
+  const switchPlan = (pk) => { st.plan = pk; ['home', 'sell', 'due', 'stock'].forEach((p) => { document.getElementById('plan-' + p).classList.toggle('hidden', p !== pk); document.getElementById('nav-' + p).classList.toggle('active', p === pk); }); refresh(); };
+  ['lpLaunchTopBtn', 'lpLaunchHeroBtn', 'lpLaunchFooterBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => { document.getElementById('view-landing').classList.add('hidden'); document.getElementById('view-app').classList.remove('hidden'); refresh(); }));
+  document.getElementById('backToLandingBtn').addEventListener('click', () => { document.getElementById('view-app').classList.add('hidden'); document.getElementById('view-landing').classList.remove('hidden'); });
+  document.getElementById('resetDemoTopBtn').addEventListener('click', resetDemoData);
+  document.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => switchPlan(b.dataset.plan)));
+  document.getElementById('bannerRestockBtn').addEventListener('click', () => switchPlan('stock'));
+  document.getElementById('dashMonthSelect').addEventListener('change', renderDash); document.getElementById('dashYearSelect').addEventListener('change', renderDash);
+  document.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.closeModal).classList.add('hidden')));
+  const shiftDate = (dd) => { const [yr, mo, dy] = st.date.split('-').map(Number); st.date = getLocalDateStr(new Date(yr, mo - 1, dy + dd)); renderSell(); };
+  document.getElementById('sellPrevDayBtn').addEventListener('click', () => shiftDate(-1)); document.getElementById('sellNextDayBtn').addEventListener('click', () => shiftDate(1));
+  document.getElementById('sellTodayBtn').addEventListener('click', () => { st.date = getLocalDateStr(); renderSell(); });
+  document.getElementById('sellDatePicker').addEventListener('change', (e) => { st.date = e.target.value; renderSell(); });
+  document.getElementById('addSellBtn').addEventListener('click', () => { st.sellEdit = { mode: 'add', id: null, draft: { productName: '', quantity: '', unit: 'KG', sellingPrice: '', saleType: 'CASH', customerName: '' } }; renderSell(); });
+  document.getElementById('cancelSellBtn').addEventListener('click', () => { st.sellEdit = null; renderSell(); });
+  document.getElementById('sellTableBody').addEventListener('input', (e) => { const f = e.target.dataset.sf; if (!f || !st.sellEdit) return; st.sellEdit.draft[f] = e.target.value; if (f === 'quantity') { const p = findProd(st.sellEdit.draft.productName), q = Number(e.target.value) || 0; if (p && q > 0) { st.sellEdit.draft.sellingPrice = Math.round(toBaseQty(q, st.sellEdit.draft.unit) * p.latestSellingPricePerBase * 100) / 100; const i = document.querySelector('[data-sf="sellingPrice"]'); if (i) i.value = st.sellEdit.draft.sellingPrice; } } });
+  document.getElementById('sellTableBody').addEventListener('change', (e) => { const f = e.target.dataset.sf; if (!f || !st.sellEdit) return; st.sellEdit.draft[f] = e.target.value; if (f === 'productName') { const p = findProd(e.target.value); if (p) st.sellEdit.draft.unit = p.unitType === 'WEIGHT' ? 'KG' : 'PC'; renderSell(); } else if (f === 'saleType' || f === 'unit') renderSell(); });
+  document.getElementById('sellTableBody').addEventListener('click', async (e) => {
+    const del = e.target.closest('[data-del-sell]');
+    if (del) { await runTransaction(async (tx) => { const ss = await tx.get(ud('sales', del.dataset.delSell)); if (!ss.exists()) return; const sd = ss.data(), agg = findProd(sd.productName); if (agg) { const snaps = await Promise.all(agg.batches.map((b) => tx.get(ud('inventory_batches', b.id)))); for (const b of restoreFifoBatches(snaps.filter((x) => x.exists()).map((x) => ({ ref: x.ref, ...x.data() })), sd.qtyBase)) tx.update(b.ref, { remainingQtyBase: b.remainingQtyBase, soldQtyBase: b.soldQtyBase }); } if (sd.dueRecordId) tx.delete(ud('dues', sd.dueRecordId)); tx.delete(ud('sales', del.dataset.delSell)); }); return toast('Sale deleted & stock restored!'); }
+    const row = e.target.closest('[data-edit-sell]'); if (row) { const s = st.sales.find((x) => x.id === row.dataset.editSell); if (!s) return; st.sellEdit = { mode: 'edit', id: s.id, draft: { productName: s.productName, quantity: s.quantity, unit: s.unit, sellingPrice: s.sellingPrice, saleType: s.saleType, customerName: s.customerName || '' } }; renderSell(); }
+  });
+  document.getElementById('saveSellBtn').addEventListener('click', async () => {
+    const { mode, id, draft: d } = st.sellEdit, agg = findProd(d.productName), q = Number(d.quantity), sp = Number(d.sellingPrice);
+    if (!agg || !q || q <= 0 || Number.isNaN(sp)) return toast('Invalid sale', 'error'); if (d.saleType === 'CREDIT' && !d.customerName.trim()) return toast('Customer required', 'error');
+    try {
+      await runTransaction(async (tx) => {
+        const snaps = await Promise.all(agg.batches.map((b) => tx.get(ud('inventory_batches', b.id)))); let live = snaps.filter((x) => x.exists()).map((x) => ({ ref: x.ref, ...x.data() })), exS = null, exD = null;
+        if (mode === 'edit' && id) { const ss = await tx.get(ud('sales', id)); if (ss.exists()) { exS = ss.data(); live = restoreFifoBatches(live, exS.qtyBase); if (exS.dueRecordId) { const ds = await tx.get(ud('dues', exS.dueRecordId)); if (ds.exists()) exD = ds.data(); } } }
+        const alloc = allocateFifoDeduction(live, toBaseQty(q, d.unit)); for (const b of alloc.batches) tx.update(b.ref, { remainingQtyBase: b.remainingQtyBase, soldQtyBase: b.soldQtyBase });
+        const sid = id || uid(); let did = exS?.dueRecordId || null;
+        if (d.saleType === 'CREDIT') { if (!did) did = uid(); const bal = computeDueBalances(sp, exD ? exD.amountPaid : 0); tx.set(ud('dues', did), { saleId: sid, date: st.date, customerName: d.customerName.trim(), mobile: '', productName: agg.productName, quantity: q, unit: d.unit, qtyBase: toBaseQty(q, d.unit), ...bal, paymentHistory: exD?.paymentHistory || [], createdAt: exD?.createdAt || Date.now() }); }
+        else if (did) { tx.delete(ud('dues', did)); did = null; }
+        tx.set(ud('sales', sid), { date: st.date, productName: agg.productName, quantity: q, unit: d.unit, qtyBase: toBaseQty(q, d.unit), sellingPrice: sp, cogs: alloc.cogs, profit: computeSaleProfit(sp, alloc.cogs), saleType: d.saleType, dueRecordId: did, customerName: d.saleType === 'CREDIT' ? d.customerName.trim() : null, createdAt: exS?.createdAt || Date.now() });
+      }); st.sellEdit = null; toast('Sale saved!');
+    } catch (e) { toast(e.message, 'error'); }
+  });
+  document.getElementById('dueSearchInput').addEventListener('input', renderDues);
+  document.getElementById('addDueBtn').addEventListener('click', () => { st.dueEdit = { mode: 'add', id: null, draft: { customerName: '', mobile: '', productName: '', quantity: '', unit: 'KG', totalPrice: '', amountPaid: '0' } }; renderDues(); });
+  document.getElementById('cancelDueBtn').addEventListener('click', () => { st.dueEdit = null; renderDues(); });
+  document.getElementById('dueTableBody').addEventListener('input', (e) => { if (e.target.dataset.df && st.dueEdit) st.dueEdit.draft[e.target.dataset.df] = e.target.value; });
+  document.getElementById('dueTableBody').addEventListener('change', async (e) => {
+    if (e.target.dataset.togDue) { await runTransaction(async (tx) => { const ref = ud('dues', e.target.dataset.togDue), s = await tx.get(ref); if (!s.exists()) return; const d = s.data(), h = Array.isArray(d.paymentHistory) ? [...d.paymentHistory] : []; if (e.target.checked) { const rem = Math.max(0, Math.round((d.totalPrice - d.amountPaid) * 100) / 100); if (rem > 0) h.push({ date: getLocalDateStr(), amount: rem, note: 'Full Paid' }); tx.update(ref, { isPaid: true, amountPaid: d.totalPrice, remainingDue: 0, paymentHistory: h }); } else tx.update(ref, { isPaid: false }); }); return toast('Due updated!'); }
+    if (e.target.dataset.df && st.dueEdit) st.dueEdit.draft[e.target.dataset.df] = e.target.value;
+  });
+  document.getElementById('dueTableBody').addEventListener('click', async (e) => {
+    const pay = e.target.closest('[data-pay]');
+    if (pay) { const d = st.dues.find((x) => x.id === pay.dataset.pay); if (!d) return; st.payId = d.id; document.getElementById('payModalCustomerSub').textContent = `${d.customerName} (${d.productName})`; document.getElementById('payModalTotal').textContent = fm(d.totalPrice); document.getElementById('payModalPaid').textContent = fm(d.amountPaid); document.getElementById('payModalRemaining').textContent = fm(d.remainingDue); document.getElementById('payModalAmountInput').value = d.remainingDue > 0 ? d.remainingDue : ''; document.getElementById('payModalDateInput').value = getLocalDateStr(); const h = Array.isArray(d.paymentHistory) ? d.paymentHistory : []; document.getElementById('payModalHistoryList').innerHTML = h.length ? h.map((x) => `<div class="history-item"><span>${esc(x.date)} ${esc(x.note || '')}</span><strong>${fm(x.amount)}</strong></div>`).join('') : '<div style="padding:10px;text-align:center">No payments yet.</div>'; document.getElementById('paymentModal').classList.remove('hidden'); return; }
+    const del = e.target.closest('[data-del-due]');
+    if (del) { const d = st.dues.find((x) => x.id === del.dataset.delDue); if (!d) return; await runTransaction(async (tx) => { if (d.saleId) { const ss = await tx.get(ud('sales', d.saleId)); if (ss.exists()) { const sd = ss.data(), agg = findProd(sd.productName); if (agg) { const snaps = await Promise.all(agg.batches.map((b) => tx.get(ud('inventory_batches', b.id)))); for (const b of restoreFifoBatches(snaps.filter((x) => x.exists()).map((x) => ({ ref: x.ref, ...x.data() })), sd.qtyBase)) tx.update(b.ref, { remainingQtyBase: b.remainingQtyBase, soldQtyBase: b.soldQtyBase }); } tx.delete(ud('sales', d.saleId)); } } tx.delete(ud('dues', d.id)); }); return toast('Credit due deleted!'); }
+    if (e.target.closest('[data-tog-due]')) return;
+    const row = e.target.closest('[data-edit-due]'); if (row) { const d = st.dues.find((x) => x.id === row.dataset.editDue); if (!d) return; st.dueEdit = { mode: 'edit', id: d.id, draft: { customerName: d.customerName, mobile: d.mobile || '', productName: d.productName, quantity: d.quantity, unit: d.unit || 'KG', totalPrice: d.totalPrice, amountPaid: d.amountPaid } }; renderDues(); }
+  });
+  document.getElementById('saveDueBtn').addEventListener('click', async () => {
+    const { mode, id, draft: d } = st.dueEdit, agg = findProd(d.productName), q = Number(d.quantity), tp = Number(d.totalPrice), ap = Number(d.amountPaid) || 0;
+    if (!d.customerName.trim() || !agg || !q || tp <= 0) return toast('Fill required fields.', 'error');
+    try {
+      await runTransaction(async (tx) => {
+        const snaps = await Promise.all(agg.batches.map((b) => tx.get(ud('inventory_batches', b.id)))); let live = snaps.filter((x) => x.exists()).map((x) => ({ ref: x.ref, ...x.data() })), exD = null, exS = null;
+        if (mode === 'edit' && id) { const ds = await tx.get(ud('dues', id)); if (ds.exists()) { exD = ds.data(); live = restoreFifoBatches(live, exD.qtyBase); if (exD.saleId) { const ss = await tx.get(ud('sales', exD.saleId)); if (ss.exists()) exS = ss.data(); } } }
+        const alloc = allocateFifoDeduction(live, toBaseQty(q, d.unit)); for (const b of alloc.batches) tx.update(b.ref, { remainingQtyBase: b.remainingQtyBase, soldQtyBase: b.soldQtyBase });
+        const did = id || uid(), sid = exD?.saleId || uid(), bal = computeDueBalances(tp, ap), hist = exD?.paymentHistory ? [...exD.paymentHistory] : [];
+        if (mode === 'add' && ap > 0) hist.push({ date: getLocalDateStr(), amount: ap, note: 'Initial payment' });
+        tx.set(ud('dues', did), { saleId: sid, date: exD?.date || getLocalDateStr(), customerName: d.customerName.trim(), mobile: d.mobile || '', productName: agg.productName, quantity: q, unit: d.unit, qtyBase: toBaseQty(q, d.unit), ...bal, paymentHistory: hist, createdAt: exD?.createdAt || Date.now() });
+        tx.set(ud('sales', sid), { date: exS?.date || getLocalDateStr(), productName: agg.productName, quantity: q, unit: d.unit, qtyBase: toBaseQty(q, d.unit), sellingPrice: tp, cogs: alloc.cogs, profit: computeSaleProfit(tp, alloc.cogs), saleType: 'CREDIT', dueRecordId: did, customerName: d.customerName.trim(), createdAt: exS?.createdAt || Date.now() });
+      }); st.dueEdit = null; toast('Credit record saved!');
+    } catch (e) { toast(e.message, 'error'); }
+  });
+  document.getElementById('submitPayBtn').addEventListener('click', async () => {
+    const amt = Number(document.getElementById('payModalAmountInput').value), dt = document.getElementById('payModalDateInput').value || getLocalDateStr(), nt = document.getElementById('payModalNoteInput').value.trim() || 'Payment';
+    if (!amt || amt <= 0) return toast('Invalid amount', 'error');
+    try { await runTransaction(async (tx) => { const ref = ud('dues', st.payId), s = await tx.get(ref); if (!s.exists()) return; const d = s.data(); if (amt > d.remainingDue + 0.01) throw new Error('Exceeds remaining due.'); const bal = computeDueBalances(d.totalPrice, d.amountPaid + amt); tx.update(ref, { ...bal, paymentHistory: [...(d.paymentHistory || []), { date: dt, amount: amt, note: nt }] }); }); document.getElementById('paymentModal').classList.add('hidden'); toast('Payment recorded!'); }
+    catch (e) { toast(e.message, 'error'); }
+  });
+  document.getElementById('stockSearchInput').addEventListener('input', renderStock);
+  document.getElementById('addStockBtn').addEventListener('click', () => { st.stockEdit = { mode: 'add', id: null, draft: { productName: '', purchasedQty: '', unit: 'KG', totalPurchaseCost: '', sellingPricePerUnit: '', purchaseDate: getLocalDateStr() } }; renderStock(); });
+  document.getElementById('cancelStockBtn').addEventListener('click', () => { st.stockEdit = null; renderStock(); });
+  document.getElementById('stockTableBody').addEventListener('input', (e) => { if (e.target.dataset.bf && st.stockEdit) st.stockEdit.draft[e.target.dataset.bf] = e.target.value; });
+  document.getElementById('stockTableBody').addEventListener('change', (e) => { if (e.target.dataset.bf && st.stockEdit) st.stockEdit.draft[e.target.dataset.bf] = e.target.value; });
+  document.getElementById('stockTableBody').addEventListener('click', async (e) => {
+    const adj = e.target.closest('[data-adj-b]');
+    if (adj) { const b = st.inv.find((x) => x.id === adj.dataset.adjB); if (!b) return; st.adjId = b.id; document.getElementById('adjModalProductSub').textContent = `${b.productName} (Available: ${formatQty(b.remainingQtyBase)})`; document.getElementById('adjUnitSelect').innerHTML = b.unitType === 'WEIGHT' ? '<option value="KG">KG</option><option value="GM">GM</option>' : '<option value="PC">PC</option>'; document.getElementById('adjustModal').classList.remove('hidden'); return; }
+    const del = e.target.closest('[data-del-b]'); if (del) { await deleteDoc(ud('inventory_batches', del.dataset.delB)); return toast('Batch deleted!'); }
+    const row = e.target.closest('[data-edit-b]'); if (row) { const b = st.inv.find((x) => x.id === row.dataset.editB); if (!b) return; const u = b.displayUnit || (b.unitType === 'PC' ? 'PC' : 'KG'); st.stockEdit = { mode: 'edit', id: b.id, draft: { productName: b.productName, purchasedQty: fromBaseQty(b.purchasedQtyBase, u), unit: u, totalPurchaseCost: b.totalPurchaseCost, sellingPricePerUnit: b.sellingPricePerBaseUnit, purchaseDate: b.purchaseDate } }; renderStock(); }
+  });
+  document.getElementById('saveStockBtn').addEventListener('click', async () => {
+    const { mode, id, draft: d } = st.stockEdit, q = Number(d.purchasedQty), tc = Number(d.totalPurchaseCost), sp = Number(d.sellingPricePerUnit);
+    if (!d.productName.trim() || !q || q <= 0 || Number.isNaN(tc) || Number.isNaN(sp)) return toast('Invalid batch', 'error');
+    const qb = toBaseQty(q, d.unit), bp = Math.round((tc / qb) * 10000) / 10000;
+    if (mode === 'add') await setDoc(ud('inventory_batches', uid()), { productName: d.productName.trim(), unitType: getUnitType(d.unit), displayUnit: d.unit, purchasedQtyBase: qb, totalPurchaseCost: tc, purchasePricePerBaseUnit: bp, sellingPricePerBaseUnit: sp, remainingQtyBase: qb, soldQtyBase: 0, purchaseDate: d.purchaseDate || getLocalDateStr(), createdAt: Date.now() });
+    else await runTransaction(async (tx) => { const ref = ud('inventory_batches', id), s = await tx.get(ref); if (!s.exists()) return; tx.update(ref, { productName: d.productName.trim(), unitType: getUnitType(d.unit), displayUnit: d.unit, purchasedQtyBase: qb, totalPurchaseCost: tc, purchasePricePerBaseUnit: bp, sellingPricePerBaseUnit: sp, remainingQtyBase: Math.max(0, qb - (Number(s.data().soldQtyBase) || 0)), purchaseDate: d.purchaseDate || getLocalDateStr() }); });
+    st.stockEdit = null; toast('Batch saved!');
+  });
+  document.getElementById('submitAdjBtn').addEventListener('click', async () => {
+    const t = document.getElementById('adjTypeSelect').value, q = Number(document.getElementById('adjQtyInput').value), u = document.getElementById('adjUnitSelect').value, r = document.getElementById('adjReasonInput').value.trim();
+    if (!q || q <= 0 || !r) return toast('Enter qty and reason.', 'error');
+    const delta = (t === 'ADD' ? 1 : -1) * toBaseQty(q, u);
+    try { await runTransaction(async (tx) => { const ref = ud('inventory_batches', st.adjId), s = await tx.get(ref); if (!s.exists()) return; const nr = (Number(s.data().remainingQtyBase) || 0) + delta; if (nr < 0) throw new Error('Stock cannot be < 0.'); tx.update(ref, { remainingQtyBase: nr }); }); document.getElementById('adjustModal').classList.add('hidden'); toast('Stock adjusted!'); }
+    catch (e) { toast(e.message, 'error'); }
+  });
+});
+
+})();
+</script>
+</body>
+</html>
